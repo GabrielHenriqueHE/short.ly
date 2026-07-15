@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: url-shortener-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: url_shortener
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - url_shortener
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: url-shortener-pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: root@root.com
+      PGADMIN_DEFAULT_PASSWORD: root
+    depends_on:
+      - postgres
+    networks:
+      - url_shortener
+
+  redis:
+    image: redis:8-alpine
+    container_name: url-shortener-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    networks:
+      - url_shortener
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  url_shortener:
+    driver: bridge
